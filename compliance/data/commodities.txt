@@ -1,0 +1,131 @@
+# Common / generic commodity names used ONLY to suggest a generic name to the
+# reviewer. A lexicon hit never counts as a confirmed declaration by itself.
+# One entry per line; matched case-insensitively on word boundaries.
+rice
+basmati rice
+wheat flour
+atta
+maida
+suji
+rava
+besan
+sugar
+salt
+iodised salt
+tea
+coffee
+instant coffee
+green tea
+milk powder
+edible oil
+sunflower oil
+mustard oil
+groundnut oil
+coconut oil
+ghee
+butter
+cheese
+honey
+jam
+tomato ketchup
+pickle
+biscuits
+cookies
+cream biscuits
+chocolate
+candy
+noodles
+instant noodles
+pasta
+macaroni
+oats
+cornflakes
+breakfast cereal
+namkeen
+potato chips
+wafers
+popcorn
+masala
+turmeric powder
+chilli powder
+coriander powder
+cumin seeds
+spices
+dal
+toor dal
+moong dal
+chana dal
+urad dal
+rajma
+chickpeas
+peanuts
+almonds
+cashew nuts
+raisins
+dates
+fruit juice
+mango drink
+soft drink
+carbonated drink
+drinking water
+mineral water
+soda
+squash
+toothpaste
+toothbrush
+mouthwash
+soap
+bathing bar
+body wash
+shampoo
+conditioner
+hair oil
+hair colour
+face wash
+face cream
+moisturiser
+body lotion
+sunscreen
+talcum powder
+deodorant
+perfume
+shaving cream
+razor
+sanitary napkins
+diapers
+baby powder
+baby oil
+detergent powder
+washing powder
+liquid detergent
+dishwash gel
+dishwash bar
+floor cleaner
+toilet cleaner
+phenyl
+bleach
+air freshener
+mosquito repellent
+agarbatti
+incense sticks
+candles
+matchbox
+battery
+batteries
+led bulb
+extension board
+notebook
+pen
+pencil
+eraser
+glue
+water bottle
+lunch box
+plastic container
+paint
+adhesive
+cement
+vitamin tablets
+glucose powder
+health drink
+protein powder

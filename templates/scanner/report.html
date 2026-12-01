@@ -1,0 +1,79 @@
+{% extends "base_app.html" %}
+{% load ui %}
+{% block title %}Report {{ report.reference }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="small text-muted mb-1"><a href="{% url 'scanner:history' %}">History</a> / <a href="{% url 'scanner:results' scan.pk %}">{{ scan.title }}</a> / Report</div>
+    <h1>Report {{ report.reference }}</h1>
+    <p>Full details of the analysis run on {{ report.created_at|date:"d M Y, H:i" }}.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 no-print">
+    <button class="btn btn-soft" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+    <a class="btn btn-soft" href="{% url 'scanner:review' scan.pk %}"><i class="bi bi-pencil-square me-1"></i>Edit &amp; re-analyse</a>
+    <a class="btn btn-grad" href="{% url 'scanner:report_pdf' report.pk %}"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card-x h-100">
+      <div class="card-head"><h2>Summary</h2><span class="badge-status ov-{{ report.overall }}"><i class="bi {{ report.overall|icon }}"></i>{{ report.get_overall_display|upper }}</span></div>
+      <div class="card-body-x">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="detect-row"><div class="d-label">Product</div><div class="d-val">{{ scan.title }}</div></div>
+            <div class="detect-row"><div class="d-label">Category</div><div class="d-val">{{ scan.get_category_display }}</div></div>
+            <div class="detect-row"><div class="d-label">Analysed by</div><div class="d-val">{{ scan.user.get_full_name|default:scan.user.username }}</div></div>
+            <div class="detect-row"><div class="d-label">Generic name</div><div class="d-val">{{ report.generic_name|default:"—" }}</div></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="detect-row"><div class="d-label">Imported</div><div class="d-val">{{ report.imported|yesno:"Yes,No" }}</div></div>
+            <div class="detect-row"><div class="d-label">Wholesale claim</div><div class="d-val">{{ report.wholesale|yesno:"Claimed,No" }}</div></div>
+            <div class="detect-row"><div class="d-label">Text source</div><div class="d-val">{% if report.text_verified %}Verified by user{% else %}OCR · {{ report.ocr_confidence|floatformat:0 }}%{% endif %}</div></div>
+            <div class="detect-row"><div class="d-label">Ruleset</div><div class="d-val">{{ report.ruleset_version }}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-x h-100 p-4 d-flex align-items-center gap-4">
+      <div class="score-ring tone-{{ report.score|tone }}-ring" style="--pct: {{ report.score|floatformat:0 }}; width:130px;height:130px"><div class="inner"><div class="big" style="font-size:2rem">{{ report.score|floatformat:0 }}%</div><div class="sub">Score</div></div></div>
+      <div class="small">
+        <div><span class="tone-ok fw-bold">{{ report.pass_count }}</span> passed</div>
+        <div><span class="tone-bad fw-bold">{{ report.fail_count }}</span> failed</div>
+        <div><span class="tone-warn fw-bold">{{ report.review_count }}</span> need review</div>
+        <div><span class="fw-bold text-muted">{{ report.na_count }}</span> not applicable</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "partials/_checklist.html" %}
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="card-x"><div class="card-head"><h2><i class="bi bi-text-paragraph me-2 text-info"></i>Text analysed</h2></div>
+      <div class="card-body-x"><div class="text-box">{{ report.analyzed_text|default:"(no text)" }}</div></div></div>
+  </div>
+  <div class="col-lg-5">
+    {% if images %}
+    <div class="card-x mb-4"><div class="card-head"><h2>Label images</h2></div>
+      <div class="card-body-x thumb-strip">{% for img in images %}<a href="{% url 'scanner:image' img.pk %}" target="_blank" rel="noopener"><img src="{% url 'scanner:image' img.pk %}" alt="Label image {{ forloop.counter }}" loading="lazy"></a>{% endfor %}</div></div>
+    {% endif %}
+    <div class="card-x no-print"><div class="card-head"><h2>Other analyses of this scan</h2></div>
+      <div class="list-group list-group-flush">
+        {% for r in other_reports %}
+          <a class="list-group-item bg-transparent text-reset d-flex justify-content-between align-items-center border-secondary-subtle" href="{% url 'scanner:report' r.pk %}">
+            <span><b>{{ r.reference }}</b><br><span class="small text-muted">{{ r.created_at|date:"d M Y, H:i" }}</span></span>
+            <span class="badge-status ov-{{ r.overall }}">{{ r.score|floatformat:0 }}%</span>
+          </a>
+        {% empty %}<div class="empty py-4">No other analyses yet.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<p class="small text-muted mt-4">Disclaimer: automatically generated decision-support, not legal advice. Verify against the current Legal Metrology (Packaged Commodities) Rules, 2011 as amended.</p>
+{% endblock %}
+{% block extra_js %}{% load static %}<script src="{% static 'js/results.js' %}"></script>{% endblock %}

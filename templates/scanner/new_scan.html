@@ -1,0 +1,68 @@
+{% extends "base_app.html" %}
+{% load static %}
+{% block title %}Product scanner{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Product scanner</h1><p>Upload product, packaging or label images. We’ll extract the text so you can verify it.</p></div>
+  <div class="d-flex gap-2 align-items-center">
+    {% if ocr_engines %}<span class="chip"><i class="bi bi-cpu"></i> OCR: {{ ocr_engines|join:", " }}</span>
+    {% else %}<span class="chip tone-warn"><i class="bi bi-exclamation-triangle"></i> No OCR engine installed</span>{% endif %}
+  </div>
+</div>
+
+{% if not ocr_engines %}
+<div class="alert alert-warning">No OCR engine was found, so images can’t be read automatically. Install <code>easyocr</code> or Tesseract (see README), or paste the label text in the box below.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" id="scanForm" novalidate data-loading>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-x">
+        <div class="card-head"><h2><i class="bi bi-images me-2 text-info"></i>Label images</h2></div>
+        <div class="card-body-x">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop label images">
+            <div class="dz-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+            <h3 class="h5">Drag &amp; drop images here</h3>
+            <p class="text-muted mb-1">or click to browse your device (you can also paste an image)</p>
+            <p class="small text-muted mb-3">Up to {{ MAX_IMAGES }} images · JPG, PNG, WEBP, BMP, TIFF · max {{ MAX_MB }} MB each</p>
+            <span class="btn btn-soft"><i class="bi bi-folder2-open me-1"></i>Choose files</span>
+            <input type="file" name="images" id="id_images" accept="image/*" multiple hidden>
+          </div>
+          <div id="clientErrors" class="mt-2"></div>
+          {% for e in form.images.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          <div class="preview-grid" id="previewGrid" aria-live="polite"></div>
+          <hr class="border-secondary-subtle my-4">
+          <label class="form-label" for="{{ form.manual_text.id_for_label }}">{{ form.manual_text.label }}</label>
+          {{ form.manual_text }}
+          <div class="form-text">If you don’t upload an image, this text is used as-is (treated as verified).</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-x">
+        <div class="card-head"><h2><i class="bi bi-sliders2 me-2 text-info"></i>Scan details</h2></div>
+        <div class="card-body-x">
+          <div class="mb-3"><label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}{% for e in form.title.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
+          <div class="mb-3"><label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}</div>
+          <div class="mb-3"><label class="form-label" for="{{ form.imported.id_for_label }}">{{ form.imported.label }}</label>{{ form.imported }}
+            <div class="form-text">“Auto-detect” looks for <i>Imported by</i> or a foreign country of origin on the label.</div></div>
+          <div class="form-check form-switch mb-4">
+            {{ form.wholesale }}
+            <label class="form-check-label" for="{{ form.wholesale.id_for_label }}">{{ form.wholesale.label }}</label>
+            <div class="form-text">Claims the wholesale/industrial exemption – retail-price checks are marked <i>not applicable</i>. Only use if the package genuinely qualifies.</div>
+          </div>
+          <button type="submit" class="btn btn-grad btn-lg w-100" data-loading-text="Scanning… this may take a moment"><i class="bi bi-upc-scan me-2"></i>Scan &amp; extract text</button>
+          <p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-lock me-1"></i>Images are private to your account.</p>
+        </div>
+      </div>
+      <div class="card-x mt-3 p-3 small">
+        <b class="d-block mb-1"><i class="bi bi-camera me-1 text-info"></i>Tips for a good scan</b>
+        <ul class="text-muted mb-0 ps-3"><li>Photograph labels flat, in even light, without glare.</li><li>Include the side with MRP, date and manufacturer details.</li><li>Use several close-ups for curved or dense packs.</li></ul>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}<script>window.UPLOAD_LIMITS = {maxMB: {{ MAX_MB }}, maxFiles: {{ MAX_IMAGES }}};</script><script src="{% static 'js/upload.js' %}"></script>{% endblock %}

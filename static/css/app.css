@@ -305,6 +305,8 @@ input[type="date"].form-control { min-width: 0; width: 100%; color-scheme: dark;
 
 
 /* ---------- Classic monochrome overrides ---------- */
+[data-bs-theme="dark"] { --bs-link-color-rgb: 217, 213, 203; --bs-link-hover-color-rgb: 236, 233, 226; --bs-link-color: #d9d5cb; --bs-link-hover-color: #ece9e2; }
+a { text-decoration-color: rgba(236, 233, 226, .4); }
 h1, h2, h3, .brand, .hero h1 { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; letter-spacing: -.005em; }
 .card-head h2, .card-head h3, h4, h5 { font-family: "Source Serif 4", Georgia, serif; }
 .text-info, .text-success, .text-danger, .text-warning, .text-primary { color: var(--text) !important; }

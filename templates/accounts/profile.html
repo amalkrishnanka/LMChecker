@@ -1,0 +1,43 @@
+{% extends "base_app.html" %}
+{% load ui %}
+{% block title %}Profile & settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profile &amp; settings</h1><p>Manage your account details, defaults and data.</p></div></div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" class="card-x mb-4" novalidate data-loading>
+      {% csrf_token %}<input type="hidden" name="form" value="details">
+      <div class="card-head"><h2><i class="bi bi-person-badge me-2 text-info"></i>Your details</h2></div>
+      <div class="card-body-x">
+        <div class="d-flex align-items-center gap-3 mb-4"><span class="avatar" style="width:56px;height:56px;font-size:1.2rem">{{ user|initials }}</span>
+          <div><div class="fw-bold">{{ user.get_full_name|default:user.username }}</div><div class="small text-muted">@{{ user.username }} · joined {{ user.date_joined|date:"d M Y" }}</div></div></div>
+        <div class="row g-3">
+          {% for f in user_form %}<div class="col-sm-6"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>{% endfor %}
+          {% for f in profile_form %}<div class="col-sm-6"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            {% if f.name == 'default_category' %}<div class="form-text">Pre-selected when you create a new scan.</div>{% endif %}</div>{% endfor %}
+        </div>
+        <button class="btn btn-grad mt-4" data-loading-text="Saving…"><i class="bi bi-check2 me-1"></i>Save changes</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="card-x mb-4" novalidate data-loading>
+      {% csrf_token %}<input type="hidden" name="form" value="password">
+      <div class="card-head"><h2><i class="bi bi-key me-2 text-info"></i>Change password</h2></div>
+      <div class="card-body-x">
+        {% for f in password_form %}<div class="mb-3"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>{% endfor %}
+        <button class="btn btn-soft" data-loading-text="Updating…">Update password</button>
+      </div>
+    </form>
+    <form method="post" class="card-x" data-confirm="Delete ALL your scans, images and reports? This cannot be undone.">
+      {% csrf_token %}<input type="hidden" name="form" value="delete_data">
+      <div class="card-head"><h2><i class="bi bi-database-x me-2 text-danger"></i>Your data</h2></div>
+      <div class="card-body-x">
+        <p class="small text-muted">You currently have <b class="text-light">{{ scan_count }}</b> scan{{ scan_count|pluralize }}. Deleting removes images, extracted text and reports.</p>
+        <button class="btn btn-danger-soft" {% if not scan_count %}disabled{% endif %}><i class="bi bi-trash3 me-1"></i>Delete all my scans</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

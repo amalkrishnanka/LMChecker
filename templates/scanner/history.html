@@ -1,0 +1,44 @@
+{% extends "base_app.html" %}
+{% block title %}Scan history{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Scan history</h1><p>{{ total }} scan{{ total|pluralize }} found. Search by title, generic name or label text.</p></div>
+  <a href="{% url 'scanner:new' %}" class="btn btn-grad"><i class="bi bi-plus-lg me-1"></i>New scan</a>
+</div>
+
+<form method="get" class="card-x p-3 mb-4" id="filterForm">
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-3 col-md-6"><label class="form-label small" for="{{ form.q.id_for_label }}">Search</label>
+      <div class="input-group"><span class="input-group-text bg-transparent border-secondary-subtle text-muted"><i class="bi bi-search"></i></span>
+        <input type="search" name="q" id="{{ form.q.id_for_label }}" class="form-control" placeholder="Search scans…" value="{{ form.q.value|default:'' }}"></div></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label small" for="id_status">Result</label>
+      <select name="status" id="id_status" class="form-select" data-autosubmit>{% for v, l in form.status.field.choices %}<option value="{{ v }}" {% if form.status.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label small" for="id_category">Category</label>
+      <select name="category" id="id_category" class="form-select" data-autosubmit>{% for v, l in form.category.field.choices %}<option value="{{ v }}" {% if form.category.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label small" for="id_sort">Sort</label>
+      <select name="sort" id="id_sort" class="form-select" data-autosubmit>{% for v, l in form.sort.field.choices %}<option value="{{ v }}" {% if form.sort.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-lg-3 col-md-12 d-flex gap-2">
+      <div class="flex-grow-1"><label class="form-label small" for="id_date_from">From</label><input type="date" name="date_from" id="id_date_from" class="form-control" value="{{ form.date_from.value|default:'' }}" data-autosubmit></div>
+      <div class="flex-grow-1"><label class="form-label small" for="id_date_to">To</label><input type="date" name="date_to" id="id_date_to" class="form-control" value="{{ form.date_to.value|default:'' }}" data-autosubmit></div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-3"><button class="btn btn-grad btn-sm"><i class="bi bi-funnel me-1"></i>Apply</button><a href="{% url 'scanner:history' %}" class="btn btn-soft btn-sm">Reset</a></div>
+</form>
+
+<div class="card-x overflow-hidden">
+  {% include "scanner/_scan_table.html" with scans=page %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-4 d-flex justify-content-center" aria-label="Pagination">
+  <ul class="pagination mb-0">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.previous_page_number }}">&laquo;</a></li>{% else %}<li class="page-item disabled"><span class="page-link">&laquo;</span></li>{% endif %}
+    {% for n in page.paginator.page_range %}
+      {% if n == page.number %}<li class="page-item active"><span class="page-link">{{ n }}</span></li>
+      {% elif n > page.number|add:"-3" and n < page.number|add:"3" %}<li class="page-item"><a class="page-link" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ n }}">{{ n }}</a></li>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.next_page_number }}">&raquo;</a></li>{% else %}<li class="page-item disabled"><span class="page-link">&raquo;</span></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

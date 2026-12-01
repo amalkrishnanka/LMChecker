@@ -9,10 +9,4 @@ venv/
 .idea/
 .vscode/
 *.log
-core/
-accounts/
-compliance/
-scanner/
-ocr/
-sample_labels/
 .claude/

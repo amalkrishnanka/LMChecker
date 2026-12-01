@@ -1,0 +1,62 @@
+{% extends "base_app.html" %}
+{% load ui %}
+{% block title %}Compliance results{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="small text-muted mb-1"><a href="{% url 'scanner:history' %}">History</a> / Results</div>
+    <h1>{{ scan.title }}</h1>
+    <p>{{ scan.get_category_display }} · analysed {{ report.created_at|date:"d M Y, H:i" }} · <span class="text-muted">{{ report.reference }}</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-soft" href="{% url 'scanner:review' scan.pk %}"><i class="bi bi-pencil-square me-1"></i>Edit text &amp; re-analyse</a>
+    <a class="btn btn-soft" href="{% url 'scanner:report' report.pk %}"><i class="bi bi-file-earmark-text me-1"></i>Report details</a>
+    <a class="btn btn-grad" href="{% url 'scanner:report_pdf' report.pk %}"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+  </div>
+</div>
+
+<div class="card-x mb-4 p-4">
+  <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+    <div class="score-ring tone-{{ report.score|tone }}-ring" style="--pct: {{ report.score|floatformat:0 }}">
+      <div class="inner"><div class="big">{{ report.score|floatformat:0 }}<small class="fs-5">%</small></div><div class="sub">Score</div></div>
+    </div>
+    <div class="flex-grow-1 w-100">
+      <span class="badge-status ov-{{ report.overall }} fs-6 px-3 py-2"><i class="bi {{ report.overall|icon }}"></i>{{ report.get_overall_display|upper }}</span>
+      <p class="text-muted mt-2 mb-3">
+        {% if report.overall == 'compliant' %}All applicable declarations were found on the label text.
+        {% elif report.overall == 'non_compliant' %}One or more required declarations are missing or incorrect – see the items marked FAIL.
+        {% else %}Nothing is clearly missing, but some items could not be confirmed automatically and need a human check.{% endif %}
+      </p>
+      <div class="tally">
+        <div class="t st-pass"><b>{{ report.pass_count }}</b><span>Passed</span></div>
+        <div class="t st-fail"><b>{{ report.fail_count }}</b><span>Failed</span></div>
+        <div class="t st-review"><b>{{ report.review_count }}</b><span>Needs review</span></div>
+        <div class="t st-na"><b>{{ report.na_count }}</b><span>Not applicable</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">{% include "partials/_checklist.html" %}</div>
+  <div class="col-xl-4">
+    <div class="card-x mb-4">
+      <div class="card-head"><h2>Assessment context</h2></div>
+      <div class="card-body-x small">
+        <div class="detect-row"><div class="d-label">Imported</div><div class="d-val">{{ report.imported|yesno:"Yes,No" }}</div></div>
+        <div class="detect-row"><div class="d-label">Wholesale claim</div><div class="d-val">{{ report.wholesale|yesno:"Claimed,No" }}</div></div>
+        <div class="detect-row"><div class="d-label">Text source</div><div class="d-val">{% if report.text_verified %}Verified by user{% else %}OCR · {{ report.ocr_confidence|floatformat:0 }}% confidence{% endif %}</div></div>
+        <div class="detect-row"><div class="d-label">Generic name</div><div class="d-val">{{ report.generic_name|default:"—" }}</div></div>
+      </div>
+    </div>
+    {% if images %}
+    <div class="card-x mb-4"><div class="card-head"><h2>Label images</h2></div>
+      <div class="card-body-x thumb-strip">{% for img in images %}<a href="{% url 'scanner:image' img.pk %}" target="_blank" rel="noopener"><img src="{% url 'scanner:image' img.pk %}" alt="Label image {{ forloop.counter }}" loading="lazy"></a>{% endfor %}</div></div>
+    {% endif %}
+    <div class="card-x p-3 small text-muted">
+      <i class="bi bi-info-circle text-info me-1"></i>This is decision-support, not legal advice. Items marked <b>Needs review</b> were not guessed. Visual rules (type size, placement, language) aren’t assessed.
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}{% load static %}<script src="{% static 'js/results.js' %}"></script>{% endblock %}

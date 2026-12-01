@@ -1,0 +1,97 @@
+{% extends "base_app.html" %}
+{% load static ui %}
+{% block title %}Review OCR text{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="small text-muted mb-1"><a href="{% url 'scanner:history' %}">History</a> / <span>Review</span></div>
+    <h1>Review extracted text</h1>
+    <p>OCR can misread characters. Correct anything wrong, then run the compliance analysis.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if images %}
+    <form method="post" action="{% url 'scanner:rerun_ocr' scan.pk %}" data-loading data-confirm="Re-run OCR? Your edits to the text will be replaced.">{% csrf_token %}
+      <button class="btn btn-soft" data-loading-text="Running OCR…"><i class="bi bi-arrow-repeat me-1"></i>Re-run OCR</button>
+    </form>
+    {% endif %}
+    {% if scan.status == 'analyzed' %}<a class="btn btn-soft" href="{% url 'scanner:results' scan.pk %}"><i class="bi bi-clipboard-data me-1"></i>Last results</a>{% endif %}
+  </div>
+</div>
+
+{% if scan.ocr_error %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill me-2"></i><b>OCR notice:</b> {{ scan.ocr_error }} You can type or paste the label text below.</div>{% endif %}
+
+<form method="post" id="reviewForm" novalidate data-loading data-preview-url="{% url 'scanner:preview_fields' scan.pk %}">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-xl-7">
+      {% if images %}
+      <div class="card-x mb-4">
+        <div class="card-head"><h2><i class="bi bi-image me-2 text-info"></i>Source images</h2><span class="small text-muted">Click to enlarge</span></div>
+        <div class="card-body-x thumb-strip">
+          {% for img in images %}<a href="{% url 'scanner:image' img.pk %}" target="_blank" rel="noopener" title="{{ img.original_name }} · OCR {{ img.ocr_confidence|floatformat:0 }}%"><img src="{% url 'scanner:image' img.pk %}" alt="Label image {{ forloop.counter }}"></a>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      <div class="card-x">
+        <div class="card-head">
+          <h2><i class="bi bi-pencil-square me-2 text-info"></i>Label text <span class="text-muted fw-normal small">(editable)</span></h2>
+          <div class="d-flex gap-2 align-items-center">
+            {% if scan.ocr_engine %}<span class="chip"><i class="bi bi-cpu"></i>{{ scan.ocr_engine }}</span>
+              <span class="chip {% if scan.ocr_confidence >= 75 %}tone-ok{% elif scan.ocr_confidence >= 55 %}tone-warn{% else %}tone-bad{% endif %}" title="Mean OCR confidence"><i class="bi bi-activity"></i>{{ scan.ocr_confidence|floatformat:0 }}% confidence</span>{% endif %}
+          </div>
+        </div>
+        <div class="card-body-x">
+          {{ form.edited_text }}
+          {% for e in form.edited_text.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          <div class="d-flex justify-content-between small text-muted mt-2"><span id="charCount">0 characters</span>
+            <button type="button" class="btn btn-sm btn-soft" id="revertText" {% if not scan.ocr_text %}disabled{% endif %}><i class="bi bi-arrow-counterclockwise me-1"></i>Revert to OCR output</button></div>
+          {{ scan.ocr_text|json_script:"originalOcrData" }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-5">
+      <div class="card-x mb-4">
+        <div class="card-head"><h2><i class="bi bi-magic me-2 text-info"></i>Detected declarations</h2><span class="chip">live</span></div>
+        <div class="card-body-x" id="detected">
+          {% for key, label in detect_rows %}
+          <div class="detect-row"><div class="d-label">{{ label }}</div><div class="d-val is-empty" data-field="{{ key }}">—</div></div>
+          {% endfor %}
+          <p class="small text-muted mt-3 mb-0">A quick pattern scan of the text above. The full analysis applies the complete rules.</p>
+        </div>
+      </div>
+
+      <div class="card-x">
+        <div class="card-head"><h2><i class="bi bi-sliders2 me-2 text-info"></i>Product details</h2></div>
+        <div class="card-body-x">
+          <div class="mb-3"><label class="form-label" for="{{ form.title.id_for_label }}">Scan title</label>{{ form.title }}{% for e in form.title.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.generic_name.id_for_label }}">{{ form.generic_name.label }}</label>
+            {{ form.generic_name }}
+            {% if suggestion.generic_name and not form.generic_name.value %}
+              <div class="form-text">Suggested: <button type="button" class="btn btn-link p-0 align-baseline" id="useSuggestion" data-value="{{ suggestion.generic_name }}">{{ suggestion.generic_name }}</button> – click to use after confirming it’s printed on the label.</div>
+            {% else %}<div class="form-text">Confirm the name as printed on the pack – it is checked against the label text.</div>{% endif %}
+            {% for e in form.generic_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6"><label class="form-label" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}</div>
+            <div class="col-sm-6"><label class="form-label" for="{{ form.imported.id_for_label }}">{{ form.imported.label }}</label>{{ form.imported }}</div>
+          </div>
+          <div class="form-check form-switch mb-3">{{ form.wholesale }}<label class="form-check-label" for="{{ form.wholesale.id_for_label }}">{{ form.wholesale.label }}</label></div>
+          <div class="p-3 rounded-3 mb-3" style="background:rgba(236,233,226,.06);border:1px solid rgba(236,233,226,.28)">
+            <div class="form-check mb-0">{{ form.text_verified }}<label class="form-check-label" for="{{ form.text_verified.id_for_label }}">{{ form.text_verified.label }}</label></div>
+            <div class="form-text mt-1">Verified text is trusted: a missing declaration is a <b>FAIL</b>. Unverified, low-confidence OCR yields <b>NEEDS REVIEW</b> instead.</div>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" name="action" value="analyze" class="btn btn-grad btn-lg" data-loading-text="Analysing…"><i class="bi bi-shield-check me-2"></i>Run compliance analysis</button>
+            <button type="submit" name="action" value="save" class="btn btn-soft"><i class="bi bi-save me-1"></i>Save draft</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/review.js' %}"></script>{% endblock %}
+

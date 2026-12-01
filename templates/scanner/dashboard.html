@@ -1,0 +1,77 @@
+{% extends "base_app.html" %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <p>Here’s the compliance picture across your scanned products.</p>
+  </div>
+  <a href="{% url 'scanner:new' %}" class="btn btn-grad"><i class="bi bi-upc-scan me-1"></i> Scan a product</a>
+</div>
+
+{% if not ocr_engines %}
+<div class="alert alert-warning d-flex gap-2">
+  <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+  <div><b>No OCR engine detected.</b> Install <code>easyocr</code> or Tesseract (see README) to read images automatically. You can still paste label text manually when creating a scan.</div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4 stagger">
+  <div class="col-6 col-xl-3"><div class="card-x stat-card" style="--tone:var(--indigo)">
+    <div class="stat-icon"><i class="bi bi-stack"></i></div><div class="stat-value" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="stat-label">Total scans</div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-x stat-card" style="--tone:var(--ok)">
+    <div class="stat-icon"><i class="bi bi-patch-check"></i></div><div class="stat-value">{% if stats.compliance_rate is not None %}<span data-count="{{ stats.compliance_rate }}">{{ stats.compliance_rate }}</span>%{% else %}—{% endif %}</div><div class="stat-label">Fully compliant</div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-x stat-card" style="--tone:var(--cyan)">
+    <div class="stat-icon"><i class="bi bi-speedometer"></i></div><div class="stat-value">{% if stats.avg_score is not None %}{{ stats.avg_score }}%{% else %}—{% endif %}</div><div class="stat-label">Average score</div></div></div>
+  <div class="col-6 col-xl-3"><div class="card-x stat-card" style="--tone:var(--warn)">
+    <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div><div class="stat-value" data-count="{{ stats.pending }}">{{ stats.pending }}</div><div class="stat-label">Awaiting review</div></div></div>
+</div>
+
+{% if stats.total %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card-x h-100">
+      <div class="card-head"><h2>Compliance overview</h2></div>
+      <div class="card-body-x">
+        {% if stats.analyzed %}
+          <div style="height:230px"><canvas id="chartStatus" aria-label="Compliance status breakdown" role="img"></canvas></div>
+        {% else %}<div class="empty py-4">Analyse a scan to see the breakdown.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-x h-100">
+      <div class="card-head"><h2>Last 14 days</h2><span class="chip">scans &amp; average score</span></div>
+      <div class="card-body-x"><div style="height:250px"><canvas id="chartTrend" aria-label="Scans and average score over time" role="img"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-x h-100">
+      <div class="card-head"><h2>Most problematic declarations</h2><span class="chip">latest report per scan</span></div>
+      <div class="card-body-x"><div style="height:260px"><canvas id="chartRules" aria-label="Declarations failing most often" role="img"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-x h-100">
+      <div class="card-head"><h2>Scans by category</h2></div>
+      <div class="card-body-x"><div style="height:260px"><canvas id="chartCategories" aria-label="Scans by product category" role="img"></canvas></div></div>
+    </div>
+  </div>
+</div>
+{{ chart_data|json_script:"dashboard-data" }}
+{% endif %}
+
+<div class="card-x overflow-hidden">
+  <div class="card-head"><h2>Recent scans</h2><a href="{% url 'scanner:history' %}" class="btn btn-sm btn-soft">View all</a></div>
+  {% include "scanner/_scan_table.html" with scans=recent %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% load static %}
+{% if stats.total %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base_public.html" %}
+{% block title %}Check packaged-commodity labels in seconds{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <span class="eyebrow mb-3"><span class="dot"></span> Legal Metrology (Packaged Commodities) Rules, 2011</span>
+      <h1 class="mt-3">Scan a label.<br><span class="text-grad">Know if it complies.</span></h1>
+      <p class="lead mt-3">Upload a photo of any packaged product. We read the label with OCR, let you correct what it misread, and check every mandatory declaration — manufacturer, net quantity, MRP, dates, consumer care and more.</p>
+      <div class="d-flex flex-wrap gap-3 mt-4">
+        {% if user.is_authenticated %}
+          <a href="{% url 'scanner:new' %}" class="btn btn-grad btn-lg"><i class="bi bi-upc-scan me-2"></i>Scan a product</a>
+          <a href="{% url 'scanner:dashboard' %}" class="btn btn-outline-soft btn-lg">Open dashboard</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-grad btn-lg">Start free <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-soft btn-lg">Sign in</a>
+        {% endif %}
+      </div>
+      <div class="d-flex flex-wrap gap-4 mt-4 text-muted small">
+        <span><i class="bi bi-check2-circle text-success me-1"></i>OCR with manual correction</span>
+        <span><i class="bi bi-check2-circle text-success me-1"></i>Configurable rules</span>
+        <span><i class="bi bi-check2-circle text-success me-1"></i>PDF reports</span>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="position-relative px-lg-4">
+        <div class="hero-glow"></div>
+        <div class="card-x hero-card">
+          <div class="scan-line"></div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div><div class="fw-bold">Sunrise Cream Biscuits</div><div class="small text-muted">Scan #LMC-00042</div></div>
+            <span class="badge-status ov-needs_review"><i class="bi bi-exclamation-triangle-fill"></i> NEEDS REVIEW</span>
+          </div>
+          <div class="mini-row"><span><i class="bi bi-building me-2 text-info"></i>Manufacturer &amp; address</span><span class="badge-status st-pass">PASS</span></div>
+          <div class="mini-row"><span><i class="bi bi-box-seam me-2 text-info"></i>Net quantity · 250 g</span><span class="badge-status st-pass">PASS</span></div>
+          <div class="mini-row"><span><i class="bi bi-currency-rupee me-2 text-info"></i>MRP incl. all taxes</span><span class="badge-status st-fail">FAIL</span></div>
+          <div class="mini-row"><span><i class="bi bi-calendar3 me-2 text-info"></i>Month &amp; year of packing</span><span class="badge-status st-pass">PASS</span></div>
+          <div class="mini-row"><span><i class="bi bi-headset me-2 text-info"></i>Consumer care details</span><span class="badge-status st-review">REVIEW</span></div>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="progress-x flex-grow-1" style="--tone: var(--warn)"><span style="width:72%"></span></div>
+            <b>72%</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-title reveal">
+    <h2>Everything you need to audit a label</h2>
+    <p>Built around the real workflow: scan, verify the text, analyse, fix, and export.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4 reveal"><div class="card-x feature hover-lift"><div class="f-icon"><i class="bi bi-cloud-arrow-up"></i></div><h3>Drag &amp; drop scanning</h3><p>Upload front, back and close-up images of a pack together. Files are validated and stored privately.</p></div></div>
+    <div class="col-md-6 col-lg-4 reveal"><div class="card-x feature hover-lift"><div class="f-icon"><i class="bi bi-fonts"></i></div><h3>OCR you can correct</h3><p>EasyOCR or Tesseract reads the label. OCR is never trusted blindly — edit the text and watch detected fields update live.</p></div></div>
+    <div class="col-md-6 col-lg-4 reveal"><div class="card-x feature hover-lift"><div class="f-icon"><i class="bi bi-shield-check"></i></div><h3>Rule-by-rule verdicts</h3><p>PASS, FAIL or NEEDS REVIEW for each declaration, with the reason and a concrete suggestion to fix it.</p></div></div>
+    <div class="col-md-6 col-lg-4 reveal"><div class="card-x feature hover-lift"><div class="f-icon"><i class="bi bi-diagram-3"></i></div><h3>Mandatory vs conditional</h3><p>Importer and country-of-origin checks apply only to imports; wholesale claims switch off retail-price checks.</p></div></div>
+    <div class="col-md-6 col-lg-4 reveal"><div class="card-x feature hover-lift"><div class="f-icon"><i class="bi bi-bar-chart-line"></i></div><h3>Insightful dashboard</h3><p>Track compliance rate, score trends and the declarations that fail most often across your scans.</p></div></div>
+    <div class="col-md-6 col-lg-4 reveal"><div class="card-x feature hover-lift"><div class="f-icon"><i class="bi bi-file-earmark-pdf"></i></div><h3>Shareable PDF reports</h3><p>Download a clean report with the checklist, findings, suggestions and the exact text that was analysed.</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="section-title reveal"><h2>From photo to report in four steps</h2></div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3 reveal"><div class="card-x step"><div class="num">01</div><h3 class="h5 mt-2">Upload</h3><p class="text-muted mb-0">Drop product, packaging or label images.</p></div></div>
+    <div class="col-md-6 col-lg-3 reveal"><div class="card-x step"><div class="num">02</div><h3 class="h5 mt-2">Review OCR</h3><p class="text-muted mb-0">Fix misread text and confirm the generic name.</p></div></div>
+    <div class="col-md-6 col-lg-3 reveal"><div class="card-x step"><div class="num">03</div><h3 class="h5 mt-2">Analyse</h3><p class="text-muted mb-0">Each declaration is checked and scored.</p></div></div>
+    <div class="col-md-6 col-lg-3 reveal"><div class="card-x step"><div class="num">04</div><h3 class="h5 mt-2">Export</h3><p class="text-muted mb-0">Keep history and download PDF reports.</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="checklist">
+  <div class="section-title reveal">
+    <h2>The declaration checklist</h2>
+    <p>Rules are defined in one configurable module. Each is mandatory or conditional, and unclear cases are never guessed — they become <span class="badge-status st-review">NEEDS REVIEW</span>.</p>
+  </div>
+  <div class="row g-3">
+    {% for r in rules %}
+    <div class="col-md-6 reveal">
+      <div class="card-x p-3 h-100 d-flex gap-3">
+        <div class="check-ico st-{% if r.category == 'mandatory' %}pass{% else %}review{% endif %}"><i class="bi {% if r.category == 'mandatory' %}bi-asterisk{% else %}bi-signpost-split{% endif %}"></i></div>
+        <div>
+          <div class="d-flex flex-wrap gap-2 align-items-center"><b>{{ r.title }}</b><span class="chip">{{ r.category|title }}</span></div>
+          <div class="small text-muted mt-1">{{ r.summary }}{% if r.condition %} <em>{{ r.condition }}</em>{% endif %}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="cta-band reveal">
+    <h2 class="mb-2">Ready to audit your first label?</h2>
+    <p class="text-muted mb-4">Create a free account and scan a product in under a minute.</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'scanner:new' %}" class="btn btn-grad btn-lg">Scan a product</a>
+    {% else %}
+      <a href="{% url 'accounts:register' %}" class="btn btn-grad btn-lg">Create free account</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

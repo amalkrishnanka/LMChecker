@@ -1,0 +1,43 @@
+{% load ui %}
+{% if scans %}
+<div class="table-responsive">
+  <table class="table table-x table-hover align-middle">
+    <thead><tr><th>Product</th><th>Category</th><th>Result</th><th style="min-width:130px">Score</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for s in scans %}
+      <tr>
+        <td>
+          <a href="{{ s.get_absolute_url }}" class="d-flex align-items-center gap-3 text-reset">
+            {% with img=s.images.all|first %}
+              {% if img %}<img class="thumb-sm" src="{% url 'scanner:image' img.pk %}" alt="" loading="lazy">{% else %}<span class="thumb-sm"><i class="bi bi-card-text"></i></span>{% endif %}
+            {% endwith %}
+            <span class="min-w-0"><span class="fw-semibold d-block text-truncate" style="max-width:260px">{{ s.title }}</span>
+              <span class="small text-muted">{{ s.images.all|length }} image{{ s.images.all|length|pluralize }}{% if s.generic_name %} · {{ s.generic_name }}{% endif %}</span></span>
+          </a>
+        </td>
+        <td><span class="chip">{{ s.get_category_display }}</span></td>
+        <td>
+          {% if s.status == 'analyzed' %}
+            <span class="badge-status ov-{{ s.overall }}"><i class="bi {{ s.overall|icon }}"></i>{{ s.get_overall_display }}</span>
+          {% else %}<span class="badge-status ov-draft"><i class="bi bi-hourglass-split"></i>Awaiting review</span>{% endif %}
+        </td>
+        <td>
+          {% if s.score is not None %}
+            <div class="d-flex align-items-center gap-2"><div class="progress-x flex-grow-1" style="--tone:var(--{{ s.score|tone }})"><span style="width:{{ s.score|floatformat:0 }}%"></span></div><b class="small">{{ s.score|floatformat:0 }}%</b></div>
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </td>
+        <td class="text-muted small text-nowrap">{{ s.created_at|date:"d M Y" }}<br>{{ s.created_at|time:"H:i" }}</td>
+        <td class="text-end text-nowrap">
+          <a href="{{ s.get_absolute_url }}" class="btn btn-sm btn-soft" title="{% if s.status == 'analyzed' %}View results{% else %}Continue review{% endif %}"><i class="bi {% if s.status == 'analyzed' %}bi-eye{% else %}bi-pencil-square{% endif %}"></i></a>
+          {% if s.status == 'analyzed' and s.latest_report %}<a href="{% url 'scanner:report_pdf' s.latest_report.pk %}" class="btn btn-sm btn-soft" title="Download PDF"><i class="bi bi-file-earmark-pdf"></i></a>{% endif %}
+          <button type="button" class="btn btn-sm btn-danger-soft" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-url="{% url 'scanner:delete' s.pk %}" data-delete-title="{{ s.title }}"><i class="bi bi-trash3"></i></button>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "scanner/_delete_modal.html" %}
+{% else %}
+<div class="empty"><i class="bi bi-inbox"></i><p class="mb-3">No scans found.</p><a href="{% url 'scanner:new' %}" class="btn btn-grad">Scan your first product</a></div>
+{% endif %}
