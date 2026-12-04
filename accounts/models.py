@@ -1,8 +1,12 @@
+# Database models for application user profiles and account preferences.
+
 from django.conf import settings
 from django.db import models
 
 
 class Profile(models.Model):
+    """Stores user-specific organization and profile data in the database."""
+
     CATEGORY_CHOICES = [
         ("food", "Food & Beverages"),
         ("personal_care", "Personal Care & Cosmetics"),

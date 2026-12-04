@@ -66,6 +66,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "lmchecker.wsgi.application"
 ASGI_APPLICATION = "lmchecker.asgi.application"
 
+# Database configuration: the application uses SQLite for local development and stores data in db.sqlite3.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",

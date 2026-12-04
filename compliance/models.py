@@ -1,3 +1,5 @@
+# Database models for compliance rule configuration.
+
 from django.db import models
 
 from .rules import CONDITIONAL, MANDATORY, RULES_BY_CODE

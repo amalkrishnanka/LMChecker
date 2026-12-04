@@ -1,3 +1,5 @@
+# Database models for scans, uploaded images, compliance reports, and check results.
+
 import uuid
 from pathlib import Path
 
